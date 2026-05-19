@@ -1,5 +1,41 @@
+# Private/local content
+/_private/
+/_drafts/
+/drafts/
+/local/
+/inbox/
+/workbench/
+/docs-agent/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Jekyll build/cache
+/_site/
+/.jekyll-cache/
+/.sass-cache/
+/.bundle/
+/vendor/bundle/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Optional local-only generated/test areas
+/test/tmp/
+/scripts/tmp/
+/.claude/tmp/
+
+# Agents settings
+.claude/
+.github/
+.agents/
+.gemini/
+
+# Others
 /test/
 /scripts/
-/docs/
-/.github/
-/.claude/
