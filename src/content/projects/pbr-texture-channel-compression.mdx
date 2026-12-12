@@ -1,0 +1,126 @@
+---
+title: "面向最终渲染质量的 PBR 贴图通道压缩"
+subtitle: "基于 PCA 初始化与可微渲染监督的实验分析"
+date: 2026-08-17
+updated: 2026-08-17
+description: "在固定四通道表示与轻量仿射解码预算下，检验渲染感知优化能否在 PCA 初始化之后进一步改善最终画面，并分析其收益条件、容量边界与实际部署成本。"
+type: project
+tags: [project, computer-graphics, pbr, texture-compression]
+status: finished
+visibility: public
+lang: zh-CN
+featured: true
+icon: "◇"
+cover: "/assets/projects/pbr-texture-channel-compression/course-report-poster.webp"
+cover_alt: "PBR 贴图通道压缩课程研究项目海报"
+slug: pbr-texture-channel-compression
+category: coursework
+role: "Aster · researcher / author"
+links: []
+media_heavy: true
+media_note: "页面包含图片、三段按需加载的 UE 短视频和一份互动演示。"
+theme: cg-rgba
+preview:
+  label: 图形学项目
+  summary: 将七个材质通道压入一张 RGBA 纹理，比较三组渲染结果。
+comparison:
+  label: 平均 HDR 误差降幅 · 相比 PCA
+  values:
+    - { label: Corset, percent: 8.50 }
+    - { label: Lantern, percent: 60.70 }
+    - { label: BoomBox, percent: 5.20 }
+presentation:
+  url: "/projects/pbr-texture-channel-compression/deck/"
+  title: "PBR 贴图通道压缩九页互动演示"
+  aspect_ratio: "16:9"
+---
+
+import MediaText from '../../components/project/MediaText.astro';
+import EvidenceFigure from '../../components/project/EvidenceFigure.astro';
+import MetricStrip from '../../components/project/MetricStrip.astro';
+
+<p className="project-lead">七个连续材质通道，能否压进一张 RGBA 纹理，同时把有限的误差预算用在最终画面真正敏感的位置？</p>
+
+这是一个计算机图形学前沿课程研究项目。它不追求一个不受约束的神经压缩器，而是固定运行时预算，使用一张四通道 latent 纹理、一次纹理采样和一个全局仿射解码器，在这个边界内比较 PCA 与渲染监督优化。
+
+<aside className="project-verdict">
+  <span>一句话结论</span>
+  <strong>PCA 之后仍有改善最终渲染的空间，但收益取决于资产、训练阶段和四通道低秩表示是否已经撞上容量上限。</strong>
+</aside>
+
+## 问题、预算与方法
+
+常见的 PCA 基线在材质通道空间中最小化重建误差，但等量的通道误差并不一定产生等量的画面误差。法线、粗糙度、金属度与颜色会经过光照、视角和 BRDF 共同作用，最终渲染对它们的敏感程度并不相同。
+
+本项目把比较条件锁定为同一套 C4 single-affine 预算：
+
+- 七维 PBR 材质输入压缩为四维 RGBA latent。
+- 运行时只进行一次采样和一次全局仿射解码。
+- PCA 同时作为基线和后续优化的初始化。
+- 训练期通过多视角、多光照的可微 PBR 渲染，把画面误差梯度传回 latent 与 decoder。
+
+设原始材质为 `m`，PCA 初始化得到四维表示 `z`，仿射解码恢复 `m̂ = Az + b`。PCA 只关心材质空间的重建误差；material-render 路径则继续优化渲染结果 `R(m̂, c)` 与参考画面 `R(m, c)` 的差异。
+
+这项设计刻意把表达能力限制得很低。这样得到的改善可以归因于误差分配方式，而不是更深的网络、更大的纹理或额外采样。
+
+<EvidenceFigure
+  src="/projects/pbr-texture-channel-compression/deck/assets/figures/01_multi_asset_20k_endpoint_montage.png"
+  alt="Corset、Lantern 与 BoomBox 三项资产在固定四通道预算下的端点对比"
+  caption="三项主测试资产的 20k 端点总览。比较始终保持同一四通道表示和轻量仿射解码预算。"
+/>
+
+## 多资产结果
+
+在三项主测试资产上，material-render 相对 PCA 的平均 HDR 误差均得到改善：Corset 为 **−8.50%**，Lantern 为 **−60.70%**，BoomBox 为 **−5.20%**。这说明固定预算下存在渲染感知优化空间，也说明收益幅度强烈依赖资产。
+
+material-only 消融进一步表明，仅仅继续拟合材质通道并不等价于改善最终画面。渲染监督的价值在于重新分配误差，而不是无条件降低所有材质通道误差。
+
+<MetricStrip items={frontmatter.comparison.values.map(({ label, percent }) => ({
+  value: '−' + percent.toFixed(2) + '%', label: label + ' vs PCA'
+}))} label="三项主测试资产的平均 HDR 改善" />
+
+<MediaText
+  eyebrow="02 · LONG TRAINING"
+  title="Lantern：收益何时出现"
+  side="left"
+  src="/projects/pbr-texture-channel-compression/deck/assets/figures/05_lantern_40k_160k_direct_preview.png"
+  alt="Lantern 在 40k 与 160k 训练阶段的固定视角对比"
+  caption="渲染监督优势不是初始化后立即出现，而是在更长训练中逐步形成。"
+>
+  <p>Lantern 在 20k 阶段尚不能证明渲染监督优于 material-only；到 40k，material-render 的平均 HDR 误差低 <strong>2.36%</strong>。</p>
+  <p>继续训练到 160k 后，<strong>37 / 42</strong> 个审计条件优于 40k，平均 HDR 再下降 <strong>4.79%</strong>。最差 HDR、对手误差与色度保持仍有轻微回退，因此结论是“多数条件下改善”，而不是无条件胜出。</p>
+</MediaText>
+
+<MediaText
+  eyebrow="03 · CAPACITY BOUNDARY"
+  title="SciFiHelmet：目标函数不是唯一瓶颈"
+  side="right"
+  ratio="balanced"
+  tone="ink"
+  src="/projects/pbr-texture-channel-compression/deck/assets/figures/09_scifihelmet_capacity_cost_two_view.png"
+  alt="SciFiHelmet 不同表示容量与运行成本的双视图比较"
+  caption="更复杂的材质首先暴露全局四维低秩表示的容量限制。"
+>
+  <p>SciFiHelmet 的失败模式提示，复杂材质可能先撞上全局低秩表示的容量上限。</p>
+  <p>更强的分区解码、直接标量通道或更高维 latent 能恢复更多外观，但会相应增加纹理、采样或着色器成本。这些探索用于解释边界，不改变主线固定预算的结论。</p>
+</MediaText>
+
+## Unreal Engine 部署检查
+
+逻辑上的通道压缩还必须通过物理格式审计。Lantern 的 Source Core-4 驻留为 **13.438 MiB**；未压缩的 C4 RGBA8 反而达到 **21.375 MiB**；换成 BC7 后，C4 latent 驻留降至 **5.375 MiB**，相对 Source Core-4 减少 **60.0%**。
+
+<div className="cg-video-grid" data-deferred-media>
+  <figure><video controls muted loop playsInline preload="none" data-src="/projects/pbr-texture-channel-compression/deck/assets/ue/lantern_source_pca_mr20k_mr160k_move_v1.mp4" poster="/assets/projects/pbr-texture-channel-compression/course-report-poster.webp"></video><figcaption>四端点移动镜头，用于观察 Source、PCA 与优化结果。</figcaption></figure>
+  <figure><video controls muted loop playsInline preload="none" data-src="/projects/pbr-texture-channel-compression/deck/assets/ue/lantern_mr160_rgba8_to_bc7_controlled_v1.mp4" poster="/assets/projects/pbr-texture-channel-compression/course-report-poster.webp"></video><figcaption>RGBA8 与 BC7 的受控固定画面对比。</figcaption></figure>
+  <figure><video controls muted loop playsInline preload="none" data-src="/projects/pbr-texture-channel-compression/deck/assets/ue/lantern_mr160_rgba8_to_bc7_controlled_detail_v1.mp4" poster="/assets/projects/pbr-texture-channel-compression/course-report-poster.webp"></video><figcaption>局部细节检查；用于定性展示，不作为新的定量实验。</figcaption></figure>
+</div>
+
+<noscript>
+  <p className="project-media-note">浏览器未启用 JavaScript。可直接打开三段媒体：<a href="/projects/pbr-texture-channel-compression/deck/assets/ue/lantern_source_pca_mr20k_mr160k_move_v1.mp4">四端点移动镜头</a>、<a href="/projects/pbr-texture-channel-compression/deck/assets/ue/lantern_mr160_rgba8_to_bc7_controlled_v1.mp4">RGBA8 / BC7 对比</a>与<a href="/projects/pbr-texture-channel-compression/deck/assets/ue/lantern_mr160_rgba8_to_bc7_controlled_detail_v1.mp4">局部细节检查</a>。</p>
+</noscript>
+
+## 结论与局限
+
+在固定四通道、一次采样和全局仿射解码的约束下，渲染监督能够在 PCA 之后继续改善最终画面。它更像一种“有限误差预算的重新分配”，而不是通用的无损压缩答案。
+
+当前证据仍限于单随机种子、三项主测试资产与冻结的单物体 UE 场景。后续若继续研究，应优先增加随机种子和资产覆盖，并把真实场景性能、完整部署成本与更灵活表示的收益放在同一条审计线上。

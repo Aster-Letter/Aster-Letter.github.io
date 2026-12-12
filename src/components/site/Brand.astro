@@ -1,0 +1,24 @@
+---
+import { site } from '../../data/site';
+---
+<a class="logo" href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
+  <span class="brand-mark" aria-hidden="true"></span>{site.title}
+</a>
+<style>
+  .logo {
+    display: inline-flex;
+    gap: .2em;
+    align-items: center;
+    white-space: nowrap;
+    letter-spacing: -.065em;
+    font: 600 clamp(32px, 3.4vw, 48px)/1 var(--font-brand);
+    text-decoration: none;
+  }
+  :global(.is-home) .logo { font-size: clamp(42px, 6.8vw, 96px); }
+  .brand-mark {
+    width: .78em;
+    aspect-ratio: 1;
+    background: var(--cobalt);
+    mask: url('/assets/favicon.svg') center / contain no-repeat;
+  }
+</style>

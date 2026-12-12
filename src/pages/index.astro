@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentCard from '../components/content/ContentCard.astro';
+import WorkPreview from '../components/content/WorkPreview.astro';
+import { getWorks } from '../lib/content';
+import { siteUi as ui } from '../data/ui';
+import { site } from '../data/site';
+
+const works = await getWorks();
+---
+<BaseLayout title={site.title} description={site.description}>
+  <section class="container directory">
+    <h1>{ui.home.title}</h1>
+    {works.length ? (
+      <div class="spread">
+        <div class="works">
+          {works.map((entry, i) => <ContentCard entry={entry} previewId={`preview-${i}`} />)}
+        </div>
+        <aside aria-label={ui.home.preview}>
+          {works.map((entry, i) => (
+            <div id={`preview-${i}`} hidden={i !== 0}><WorkPreview entry={entry} /></div>
+          ))}
+        </aside>
+      </div>
+    ) : <p class="empty-state">{ui.common.empty}</p>}
+  </section>
+</BaseLayout>
+<script>
+  const links = document.querySelectorAll<HTMLAnchorElement>('.works [data-preview]');
+  let current: HTMLAnchorElement | undefined;
+  let visible: HTMLElement | undefined;
+  function show(link: HTMLAnchorElement) {
+    if (current === link) return;
+    const id = link.dataset.preview;
+    const panel = id && document.getElementById(id);
+    if (!panel) return;
+    current?.classList.remove('selected');
+    if (visible) visible.hidden = true;
+    visible = panel;
+    panel.hidden = false;
+    link.classList.add('selected');
+    current = link;
+  }
+  links.forEach(link => {
+    link.addEventListener('focus', () => show(link));
+    link.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(link); });
+  });
+  if (links.length) show(links[0]);
+</script>
+<style>
+  h1 {
+    margin: 34px 0 0;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 16px;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: .07em;
+  }
+  .spread { display: grid; grid-template-columns: 54% 1fr; gap: 5%; padding-top: 7px; }
+  aside { position: sticky; top: 24px; align-self: start; margin: 20px 0; min-width: 0; }
+  @media (max-width: 1080px) {
+    .spread { gap: 4%; grid-template-columns: 50% 1fr; }
+  }
+  @media (max-width: 800px) {
+    h1 { margin-top: 18px; padding-bottom: 12px; font-size: 18px; }
+    .spread { display: block; padding-top: 0; }
+    aside { display: none; }
+  }
+</style>

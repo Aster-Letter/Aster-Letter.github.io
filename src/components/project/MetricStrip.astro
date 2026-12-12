@@ -1,0 +1,15 @@
+---
+interface Metric { value: string; label: string; note?: string }
+interface Props { items: Metric[]; label?: string }
+const { items, label } = Astro.props;
+---
+
+<aside class="metric-strip" aria-label={label ?? '关键结果'}>
+  {items.map((item) => (
+    <div class="metric-strip-item">
+      <strong>{item.value}</strong>
+      <span>{item.label}</span>
+      {item.note && <small>{item.note}</small>}
+    </div>
+  ))}
+</aside>

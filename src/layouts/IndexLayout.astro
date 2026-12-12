@@ -1,0 +1,32 @@
+---
+import PageLayout from './PageLayout.astro';
+import ArchiveFilter from '../components/content/ArchiveFilter.astro';
+import ContentCard from '../components/content/ContentCard.astro';
+import { siteUi as ui } from '../data/ui';
+import { getArchive, type ContentEntry } from '../lib/content';
+import { displayDate } from '../lib/content/queries';
+
+interface Props { section: 'archive' | 'projects' | 'writing' }
+const { section } = Astro.props;
+const entries = await getArchive(section === 'archive' ? undefined : section);
+const years = new Map<number, ContentEntry[]>();
+for (const entry of entries) {
+  const year = displayDate(entry).getUTCFullYear();
+  if (!years.has(year)) years.set(year, []);
+  years.get(year)?.push(entry);
+}
+---
+<PageLayout {...ui[section]}>
+  {section === 'archive' && <ArchiveFilter entries={entries} />}
+  {Array.from(years, ([year, works]) => (
+    <section class="year">
+      <h2>{year}</h2>
+      {works.map(entry => <ContentCard entry={entry} summary={section !== 'archive'} />)}
+    </section>
+  ))}
+  {!entries.length && <p class="empty-state">{ui.common.empty}</p>}
+</PageLayout>
+<style>
+  .year { margin-top: 36px; }
+  h2 { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--ink); color: var(--muted); font: 16px var(--font-mono); }
+</style>

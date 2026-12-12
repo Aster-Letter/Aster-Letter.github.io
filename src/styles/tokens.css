@@ -1,0 +1,37 @@
+/* 1. Design tokens */
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  line-break: strict;
+  --paper: #f7f5f2;
+  --paper-cool: #edf2f6;
+  --surface: #fffdf9;
+  --ink: #111e39;
+  --ink-soft: #414858;
+  --muted: #526173;
+  --faint: #5b6477;
+  --line: #d1d6de;
+  --line-strong: #959dad;
+  --night: #0a1538;
+  --cobalt: #315bb2;
+  --blue: #6896dc;
+  --cyan: #a5d7f5;
+  --plum: #8c5f87;
+  --pink: #d6b8d0;
+  --red: #dc3443;
+  --font-display: "Newsreader", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Yu Mincho", Georgia, serif;
+  --font-brand: "Bahnschrift", "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-body: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  --container: 1220px;
+  --reading-width: 760px;
+}
+
+.is-home {
+  color-scheme: dark;
+  --paper: #172326;
+  --ink: #f0f1e7;
+  --muted: #b1c5c1;
+  --cobalt: #d9ed9e;
+  --line: #465854;
+}

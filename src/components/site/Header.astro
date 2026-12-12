@@ -1,0 +1,21 @@
+---
+import Brand from './Brand.astro';
+import { site } from '../../data/site';
+import { siteUi as ui } from '../../data/ui';
+
+const path = Astro.url.pathname;
+const active = /^\/(posts|logs)\//.test(path) ? '/archive/' : path;
+const nav = [
+  ['/archive/', ui.nav.archive], ['/writing/', ui.nav.writing],
+  ['/projects/', ui.nav.projects], ['/about/', ui.nav.about],
+] as const;
+---
+
+<header class="container masthead" lang={site.uiLanguage}>
+  <Brand />
+  <nav aria-label={ui.accessibility.primary_navigation} class="nav-links">
+    {nav.map(([href, label]) => (
+      <a href={href} aria-current={active.startsWith(href) ? 'page' : undefined}>{label}</a>
+    ))}
+  </nav>
+</header>

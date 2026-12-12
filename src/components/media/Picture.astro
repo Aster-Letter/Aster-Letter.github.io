@@ -1,0 +1,21 @@
+---
+import { variantsFor } from '../../lib/media';
+
+interface Props {
+  src: string;
+  alt: string;
+  avif?: string;
+  webp?: string;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+}
+const { src, alt, sizes = '(max-width: 840px) 90vw, 760px', loading = 'lazy' } = Astro.props;
+const variants = variantsFor(src);
+const avif = Astro.props.avif ?? variants.avif;
+const webp = Astro.props.webp ?? variants.webp;
+---
+<picture>
+  {avif && <source type="image/avif" srcset={avif} sizes={sizes} />}
+  {webp && <source type="image/webp" srcset={webp} sizes={sizes} />}
+  <img src={src} alt={alt} loading={loading} decoding="async" />
+</picture>

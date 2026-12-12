@@ -1,0 +1,45 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ContentMeta from '../components/content/ContentMeta.astro';
+import type { ContentEntry } from '../lib/content';
+import { isListed } from '../lib/content/policy';
+import { siteUi as ui } from '../data/ui';
+import { site } from '../data/site';
+import Picture from '../components/media/Picture.astro';
+import '../styles/content.css';
+
+interface Props { entry: ContentEntry; themeClass?: string; stylesheets?: string[] }
+const { entry, themeClass = '', stylesheets } = Astro.props;
+const data = entry.data;
+const title = data.display_title || data.title;
+const length = [...title].length;
+const size = length > 38 ? 'long' : length > 24 ? 'medium' : 'standard';
+---
+
+<BaseLayout title={data.title} description={data.description} lang={data.lang}
+  image={data.cover} bodyClass={`layout-content ${themeClass}`} stylesheets={stylesheets} noindex={!isListed(entry)}>
+  <article class="container content-detail">
+    <header class="content-hero">
+      <h1 class={`content-title-${size}`}>{title}</h1>
+      {data.subtitle && <p class="content-subtitle">{data.subtitle}</p>}
+      <ContentMeta entry={entry} />
+    </header>
+    {data.cover && <figure class="content-cover">
+      <Picture src={data.cover} alt={data.cover_alt ?? ''} loading="eager"
+        sizes={data.type === 'project' ? '(max-width: 1160px) 90vw, 1040px' : undefined} />
+      {data.cover_source && <figcaption><a href={data.cover_source} target="_blank" rel="noreferrer">插画出处 ↗</a></figcaption>}
+    </figure>}
+    <slot name="before" />
+    {data.source_format === 'typst' && <section class="content-section auxiliary-section" lang={site.uiLanguage}>
+      <h2>{ui.common.typst_outputs}</h2>
+      <div class="output-links">
+        {data.html_output && <a class="output-link" href={data.html_output}>{ui.common.read_html}</a>}
+        {data.pdf_output && <a class="output-link" href={data.pdf_output}>{ui.common.open_pdf}</a>}
+        {data.typst_source && <a class="output-link" href={data.typst_source}>{ui.common.source}</a>}
+        {data.outputs?.map(output => <a class="output-link" href={output.url}>{output.label}</a>)}
+      </div>
+    </section>}
+    <div class="content-section post-content"><slot /></div>
+    <slot name="after" />
+  </article>
+</BaseLayout>

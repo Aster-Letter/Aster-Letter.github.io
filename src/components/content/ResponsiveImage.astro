@@ -1,0 +1,26 @@
+---
+import Picture from '../media/Picture.astro';
+
+interface Props {
+  fallback: string;
+  alt: string;
+  avifSrcset?: string;
+  webpSrcset?: string;
+  sizes?: string;
+  caption?: string;
+}
+
+const {
+  fallback,
+  alt,
+  avifSrcset,
+  webpSrcset,
+  sizes = '(max-width: 800px) calc(100vw - 40px), 760px',
+  caption,
+} = Astro.props;
+---
+
+<figure class="responsive-media">
+  <Picture src={fallback} alt={alt} avif={avifSrcset} webp={webpSrcset} sizes={sizes} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

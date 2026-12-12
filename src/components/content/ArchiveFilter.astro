@@ -1,0 +1,52 @@
+---
+import type { ContentEntry } from '../../lib/content';
+import { siteUi as ui } from '../../data/ui';
+interface Props { entries: ContentEntry[] }
+const kinds = new Set(Astro.props.entries.map(entry => entry.data.type));
+const filters = [['', ui.archive.all], ...Object.entries(ui.types).filter(([key]) =>
+  Astro.props.entries.some(entry => entry.data.type === key))];
+---
+{kinds.size > 1 && <div class="filters" role="group" aria-label={ui.archive.filter} hidden>
+  {filters.map(([key, label]) => <button type="button" data-filter={key}>{label}</button>)}
+</div>}
+<script>
+  const group = document.querySelector<HTMLElement>('.filters');
+  if (group) {
+    const buttons = [...group.querySelectorAll('button')];
+    const url = new URL(location.href);
+    function select(value: string) {
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === value)));
+      document.querySelectorAll<HTMLElement>('.year').forEach(year => {
+        const rows = [...year.querySelectorAll<HTMLElement>('[data-kind]')];
+        rows.forEach(row => row.hidden = !!value && row.dataset.kind !== value);
+        year.hidden = rows.every(row => row.hidden);
+      });
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const value = button.dataset.filter || '';
+      select(value);
+      if (value) url.searchParams.set('type', value);
+      else url.searchParams.delete('type');
+      history.replaceState(history.state, '', url);
+    }));
+    const initial = url.searchParams.get('type');
+    select(initial && buttons.some(button => button.dataset.filter === initial) ? initial : '');
+    group.hidden = false;
+  }
+</script>
+<style>
+  .filters:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 3vw, 32px); margin-top: 20px; }
+  button {
+    color: var(--muted);
+    padding: 10px 0;
+    background: none;
+    font-size: 15px;
+    border: 0;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"], button:hover {
+    color: var(--cobalt);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+</style>

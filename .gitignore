@@ -5,6 +5,7 @@
 /local/
 /inbox/
 /workbench/
+/local-workspace/
 /docs-agent/
 
 # Local environment
@@ -12,30 +13,32 @@
 .env.*
 !.env.example
 
-# Jekyll build/cache
+# Astro / Node build state
+/node_modules/
+/dist/
+/.astro/
 /_site/
-/.jekyll-cache/
-/.sass-cache/
-/.bundle/
-/vendor/bundle/
+
+# Generated visual/browser review artifacts
+/output/
+/.playwright-cli/
 
 # OS/editor noise
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+__pycache__/
+*.pyc
 
 # Optional local-only generated/test areas
 /test/tmp/
-/scripts/tmp/
 /.claude/tmp/
 
 # Agents settings
 .claude/
-.github/
+.github/skills/
 .agents/
 .gemini/
 
-# Others
-/test/
-/scripts/
+# Local import/test workspaces are consolidated under /local-workspace/.

@@ -1,0 +1,17 @@
+---
+import Picture from '../media/Picture.astro';
+interface Props {
+  src: string;
+  avif?: string;
+  webp?: string;
+  alt: string;
+  caption: string;
+  tone?: 'paper' | 'ink';
+}
+const { src, avif, webp, alt, caption, tone = 'paper' } = Astro.props;
+---
+
+<figure class:list={['evidence-figure', `evidence-figure-${tone}`]}>
+  <Picture src={src} alt={alt} avif={avif} webp={webp} sizes="(max-width: 1160px) 90vw, 1040px" />
+  <figcaption>{caption}</figcaption>
+</figure>

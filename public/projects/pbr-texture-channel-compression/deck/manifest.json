@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "canvas": { "width": 1920, "height": 1080, "fps": 30 },
+  "slides": [
+    { "index": 1, "id": "01-opening", "duration": 17.566667, "file": "01-opening.mp4", "title": "七个材质通道，能否压进一张 RGBA 纹理？" },
+    { "index": 2, "id": "02-context", "duration": 24.7, "file": "02-context.mp4", "title": "从材质误差走向最终画面" },
+    { "index": 3, "id": "03-method", "duration": 29.633333, "file": "03-method.mp4", "title": "固定预算下，梯度如何回到压缩表示" },
+    { "index": 4, "id": "04-design", "duration": 20.066667, "file": "04-design.mp4", "title": "三条路径，共用一套预算" },
+    { "index": 5, "id": "05-multi-asset", "duration": 27.866667, "file": "05-multi-asset.mp4", "title": "PCA 之后有空间，收益来源却不同" },
+    { "index": 6, "id": "06-lantern-long", "duration": 30.033333, "file": "06-lantern-long.mp4", "title": "Lantern 的优势到四万步才出现" },
+    { "index": 7, "id": "07-scifi-boundary", "duration": 28.433333, "file": "07-scifi-boundary.mp4", "title": "复杂材质首先撞上容量边界" },
+    { "index": 8, "id": "08-ue-deployment", "duration": 44.7, "file": "08-ue-deployment.mp4", "title": "逻辑压缩要经过物理格式检验" },
+    { "index": 9, "id": "09-conclusion", "duration": 27.033333, "file": "09-conclusion.mp4", "title": "可行，但有清楚的条件" }
+  ]
+}

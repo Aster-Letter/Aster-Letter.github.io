@@ -1,0 +1,44 @@
+---
+import Picture from '../media/Picture.astro';
+interface Props {
+  title: string;
+  eyebrow?: string;
+  side?: 'left' | 'right';
+  ratio?: 'balanced' | 'media-wide';
+  tone?: 'paper' | 'ink';
+  src?: string;
+  avif?: string;
+  webp?: string;
+  alt?: string;
+  caption?: string;
+}
+
+const {
+  title,
+  eyebrow,
+  side = 'left',
+  ratio = 'media-wide',
+  tone = 'paper',
+  src,
+  avif,
+  webp,
+  alt = '',
+  caption,
+} = Astro.props;
+---
+
+<section class:list={['media-text', `media-text-${side}`, `media-text-${ratio}`, `media-text-${tone}`]}>
+  <div class="media-text-media">
+    {src ? (
+      <figure>
+        <Picture src={src} alt={alt} avif={avif} webp={webp} sizes="(max-width: 720px) 90vw, 540px" />
+        {caption && <figcaption>{caption}</figcaption>}
+      </figure>
+    ) : <slot name="media" />}
+  </div>
+  <div class="media-text-copy">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h2>{title}</h2>
+    <slot />
+  </div>
+</section>

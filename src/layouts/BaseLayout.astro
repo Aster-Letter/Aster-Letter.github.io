@@ -1,0 +1,51 @@
+---
+import Header from '../components/site/Header.astro';
+import Footer from '../components/site/Footer.astro';
+import { siteUi as ui } from '../data/ui';
+import { site } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: string;
+  image?: string | null;
+  bodyClass?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  stylesheets?: string[];
+}
+const {
+  title, description, lang = site.uiLanguage, image, bodyClass = '', canonicalPath = Astro.url.pathname,
+} = Astro.props;
+const pageTitle = Astro.url.pathname === '/' ? site.title : `${title} · ${site.title}`;
+const canonical = new URL(canonicalPath, Astro.site);
+const socialImage = image ? new URL(image, Astro.site) : undefined;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {Astro.props.noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {Astro.props.stylesheets?.map(href => <link rel="stylesheet" href={href} />)}
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body id="top" class:list={['site-shell', Astro.url.pathname === '/' && 'is-home', bodyClass]}>
+    <a class="skip-link" href="#main-content" lang={site.uiLanguage}>{ui.accessibility.skip_to_content}</a>
+    <Header />
+    <main class="site-main" id="main-content" tabindex="-1"><slot /></main>
+    <Footer />
+  </body>
+</html>

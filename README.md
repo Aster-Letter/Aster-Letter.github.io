@@ -1,14 +1,35 @@
 # Aster-Letter.github.io
-Hello everyone!
-大家好！
-みんな、こんにちは！
 
-Here is Aster_Letter, or *星笺_Aster*, *Ep.Aster* etc. any nicknames you have known!
+Aster Letter is a personal knowledge and works archive built with Astro 7 and GitHub Pages.
 
-I'm going to set up this repository to archive something interesting I've done, such as blogs, passages, lecture notes, codes, etc.
+The home directory lists writing, posts and projects by most recent content update. The archive also includes maintenance logs. Each entry has a static URL. Desktop previews and interactive project presentations enhance the HTML pages.
 
-In future, I'm gonna archive most of my creatures here, too. 
+## Local Preview
 
-Briefly,I'll set up this repository as my personal websites :D
+Install Node 24 and npm, then run:
 
-总之，这里是星笺，感谢你的到访，请多指教~
+```powershell
+npm ci
+npm run dev
+```
+
+## Content Check
+
+Run before publishing:
+
+```powershell
+npm run check
+npm run build
+npm run check:dist
+npm run test:browser
+```
+
+The browser suite uses installed Chrome by default. See [maintenance](docs/site/maintenance.md) for browser options and the CI build.
+
+## Maintenance Docs
+
+Tracked maintenance documentation lives in `docs/site/`.
+
+The Chinese writing and migration workflow is documented in `docs/site/content-authoring.md`.
+
+Local agent planning memory lives in `docs-agent/`, which is intentionally ignored by Git.

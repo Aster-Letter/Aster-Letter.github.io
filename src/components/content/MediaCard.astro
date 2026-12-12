@@ -1,0 +1,54 @@
+---
+import previewData from '../../data/link-previews.json';
+
+interface Preview {
+  provider?: string; title?: string; description?: string; author?: string; site_name?: string;
+  image?: string; html?: string; embed_url?: string; status?: string;
+}
+interface Props {
+  provider?: string; url: string; mode?: 'card' | 'embed'; title?: string; description?: string;
+  author?: string; image?: string; caption?: string; source_label?: string;
+}
+const props = Astro.props;
+const previews = previewData as Record<string, Preview | number>;
+const rawPreview = previews[props.url];
+const preview: Preview = typeof rawPreview === 'object' ? rawPreview : {};
+const mode = props.mode ?? 'card';
+const provider = props.provider ?? preview.provider ?? 'source';
+const title = props.title ?? preview.title ?? props.url;
+const description = props.description ?? preview.description;
+const author = props.author ?? preview.author;
+const siteName = preview.site_name ?? provider;
+const image = props.image ?? preview.image;
+const sourceLabel = props.source_label ?? 'Open source';
+const ok = preview.status === 'ok';
+const isVideo = provider === 'youtube' || provider === 'bilibili';
+---
+
+{mode === 'embed' && provider === 'x' && preview.html ? (
+  <figure class:list={['x-embed-card', 'media-provider-x', !ok && 'media-card-fallback']}>
+    <div class="x-embed-frame" set:html={preview.html}></div>
+    {props.caption && <figcaption class="x-embed-caption">{props.caption}</figcaption>}
+    <a class="media-source-link" href={props.url} target="_blank" rel="noopener noreferrer">{sourceLabel}</a>
+  </figure>
+) : mode === 'embed' && isVideo && preview.embed_url ? (
+  <figure class:list={['video-embed-card', `media-provider-${provider}`, !ok && 'media-card-fallback']}>
+    <div class="video-embed-frame"><iframe src={preview.embed_url} title={title} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"></iframe></div>
+    {props.caption && <figcaption class="video-embed-caption">{props.caption}</figcaption>}
+    <a class="media-source-link" href={props.url} target="_blank" rel="noopener noreferrer">{sourceLabel}</a>
+  </figure>
+) : (
+  <figure class:list={['media-card', `media-provider-${provider.toLowerCase()}`, !image && 'media-card-text-only', !ok && 'media-card-fallback']}>
+    {image && <a class="media-card-image" href={props.url} target="_blank" rel="noopener noreferrer"><img src={image} alt="" loading="lazy" referrerpolicy="no-referrer" /><span class="media-provider-label">{provider}</span></a>}
+    <figcaption class="media-card-body">
+      <span class="media-card-provider">{siteName}</span>
+      <a class="media-card-title" href={props.url} target="_blank" rel="noopener noreferrer">{title}</a>
+      {author && <span class="media-card-author">{author}</span>}
+      {description && <p class="media-card-description">{description}</p>}
+      {props.caption && <p class="media-card-caption">{props.caption}</p>}
+      <a class="media-source-link" href={props.url} target="_blank" rel="noopener noreferrer">{sourceLabel}</a>
+    </figcaption>
+  </figure>
+)}
+
+<script>import '../../scripts/media-cards.js';</script>

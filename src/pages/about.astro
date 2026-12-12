@@ -1,0 +1,14 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { siteUi as ui } from '../data/ui';
+---
+<PageLayout {...ui.about}>
+  <section class="bio">
+    <p>我是 Aster，也用过星笺_Aster、Ep.Aster 这两个名字。</p>
+    <p>这里收录了我的写作、音乐和游戏评论，以及图形学实验。历次建站记录也保存在<a href="/archive/">归档</a>里。</p>
+  </section>
+</PageLayout>
+<style>
+  .bio { max-width: 36em; margin: 36px 0; font: 1.1rem/2 var(--font-display); }
+  .bio a { color: var(--cobalt); text-underline-offset: .2em; }
+</style>

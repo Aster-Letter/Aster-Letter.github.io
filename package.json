@@ -1,0 +1,36 @@
+{
+  "name": "aster-letter-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "clean": "node scripts/clean-workspace.mjs",
+    "build": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "check:astro": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "check:content": "node scripts/check-content.mjs",
+    "check:dist": "node scripts/check-content.mjs --dist",
+    "test:browser": "node scripts/check-browser.mjs",
+    "test:content": "node --test scripts/content.test.mjs",
+    "test:links": "python -m unittest scripts/test_update_link_previews.py",
+    "check": "npm run check:content && npm run test:content && npm run test:links && npm run check:astro",
+    "build:ci": "npm run check:content && npm run test:content && npm run test:links && python scripts/update_link_previews.py --reuse-ok && npm run check:astro && npm run build && npm run check:dist && npm run test:browser"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^7.0.0",
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "cross-env": "^10.1.0",
+    "parse5": "7.3.0",
+    "playwright": "1.61.1",
+    "typescript": "^5.9.0",
+    "yaml": "2.9.0"
+  }
+}

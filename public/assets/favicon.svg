@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64">
+  <style>svg { color:#254b99 } @media (prefers-color-scheme:dark) { svg { color:#d9ed9e } }</style>
+  <g fill="currentColor">
+    <path id="axis" d="M0-31 Q1-4 6 0 Q1 4 0 31 Q-1 4-6 0 Q-1-4 0-31"/>
+    <use href="#axis" transform="rotate(90)"/>
+    <use href="#axis" transform="rotate(45) scale(.74)"/>
+    <use href="#axis" transform="rotate(-45) scale(.74)"/>
+    <circle cx="17" cy="-18" r="3"/>
+  </g>
+</svg>

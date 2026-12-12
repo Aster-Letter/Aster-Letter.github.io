@@ -1,0 +1,59 @@
+---
+title: "External Link Preview Test"
+date: 2026-07-06
+updated: 2026-07-12
+description: "Regression page covering every currently supported external-link provider, embed mode, fallback card, and quoted-source wrapping."
+type: post
+tags: [site-maintenance]
+status: finished
+visibility: unlisted
+lang: zh-CN
+featured: false
+slug: external-link-preview-test
+route: /tests/external-link-preview/
+---
+
+import MediaCard from '../../components/content/MediaCard.astro';
+
+This page is a stable regression target for external link preview rendering and source quote wrapping.
+
+## Source Quote Wrapping
+
+<blockquote className="source-quote">
+  <p>初音ミクがおれの母親ならナンバーガールは父親です<br />如果初音是我的母亲的话，那么number girl就是我的父亲</p>
+  <p><a href="https://x.com/wowaka/status/1096381455620485120">wowaka on X: “初音ミクがおれの母親ならナンバーガールは父親です” / X</a></p>
+</blockquote>
+
+## X Embeds
+
+<MediaCard provider="x" url="https://x.com/wowaka/status/1096381455620485120" caption="X static preview-card test." source_label="Open on X" />
+
+<MediaCard provider="x" mode="embed" url="https://x.com/jack5537/status/2072663327793435084" caption="Video tweet embed test." source_label="Open on X" />
+
+<MediaCard provider="x" mode="embed" url="https://x.com/kieed23232/status/2073378481703195037" caption="Image tweet embed test." source_label="Open on X" />
+
+<MediaCard provider="x" mode="embed" url="https://x.com/wowaka/status/1096381455620485120" caption="Text tweet embed test." source_label="Open on X" />
+
+## YouTube
+
+<MediaCard provider="youtube" url="https://www.youtube.com/watch?v=M7lc1UVf-VE" caption="YouTube static preview-card test using the IFrame API documentation sample." source_label="Open on YouTube" />
+
+<MediaCard provider="youtube" mode="embed" url="https://www.youtube.com/watch?v=M7lc1UVf-VE" caption="YouTube privacy-enhanced iframe test using the IFrame API documentation sample." source_label="Open on YouTube" />
+
+## Bilibili
+
+<MediaCard provider="bilibili" url="https://www.bilibili.com/video/BV1Ap421X73n/" caption="Bilibili static preview-card test." source_label="Open on Bilibili" />
+
+<MediaCard provider="bilibili" mode="embed" url="https://www.bilibili.com/video/BV1Ap421X73n/" caption="Bilibili generated iframe test." source_label="Open on Bilibili" />
+
+## Pixiv
+
+<MediaCard provider="pixiv" url="https://www.pixiv.net/artworks/101229525" title="Pixiv artwork preview" caption="Pixiv Open Graph preview test. The card must remain usable when the remote thumbnail or metadata is blocked." source_label="Open on Pixiv" />
+
+## NetEase Cloud Music
+
+<MediaCard provider="netease_music" url="https://music.163.com/song?id=186016" title="NetEase Cloud Music song" caption="Generic metadata preview test. A compact audio-specific player is not implemented yet." source_label="Open on NetEase Cloud Music" />
+
+## Zhihu
+
+<MediaCard provider="zhihu" url="https://www.zhihu.com/question/2043103002907738805" title="如何评价今年王虹、邓煜可能同时创纪录拿到菲尔兹奖？" description="关于王虹、邓煜与菲尔兹奖可能性的知乎问题讨论。" caption="Browser-assisted metadata seed test. Direct build-time fetching currently receives HTTP 403." source_label="Open on Zhihu" />

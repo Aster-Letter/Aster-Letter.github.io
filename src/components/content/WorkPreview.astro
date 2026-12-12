@@ -1,0 +1,57 @@
+---
+import type { ContentEntry } from '../../lib/content';
+import { contentUrl } from '../../lib/content/routes';
+import { siteUi as ui } from '../../data/ui';
+import Picture from '../media/Picture.astro';
+interface Props { entry: ContentEntry }
+const { entry } = Astro.props;
+const { data } = entry;
+const chart = data.type === 'project' ? data.comparison : undefined;
+const max = chart ? Math.max(...chart.values.map(item => item.percent)) : 1;
+---
+{chart ? (
+  <figure class="plate chart">
+    <figcaption>{chart.label}</figcaption>
+    {chart.values.map(({ label, percent }) => (
+      <div class="bar">{label}<i style={{ width: `${percent / max * 100}%` }}></i><span>{percent.toFixed(2)}%</span></div>
+    ))}
+  </figure>
+) : data.cover ? (
+  <figure class="plate image">
+    <Picture src={data.cover} alt={data.cover_alt ?? ''} sizes="(max-width: 1280px) 38vw, 500px" />
+  </figure>
+) : (
+  <div class="plate" lang={data.lang}>{data.preview?.quote ?? data.subtitle ?? data.title}</div>
+)}
+<p lang={data.lang}>{data.preview?.summary ?? data.description}</p>
+<a href={contentUrl(entry)}>{data.type === 'project' ? ui.home.project : ui.home.read} <span aria-hidden="true">↗</span></a>
+<style>
+  .plate {
+    aspect-ratio: 1.6;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+    padding: 7%;
+    background: var(--cobalt);
+    color: var(--paper);
+    font: 500 clamp(24px, 2.75vw, 40px)/1.4 var(--font-display);
+    text-wrap: pretty;
+  }
+  .image { padding: 0; overflow: hidden; }
+  .image :global(picture), .image :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .chart { font: 500 15px/1.6 var(--font-body); }
+  .bar {
+    display: grid;
+    grid-template-columns: 78px 1fr 62px;
+    align-items: center;
+    gap: 10px;
+    margin-top: 5%;
+    font: 14px var(--font-mono);
+  }
+  .bar i { background: var(--paper); height: 12px; }
+  .bar span { text-align: right; }
+  p { font-size: 16px; line-height: 1.85; margin: 20px 0 0; color: var(--muted); }
+  a { display: inline-flex; gap: 16px; padding: 8px 0; margin-top: 15px; color: var(--cobalt); border-bottom: 1px solid; text-decoration: none; }
+  a:hover { border-width: 2px; padding-bottom: 7px; }
+</style>

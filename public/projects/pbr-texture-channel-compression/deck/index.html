@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>面向最终渲染质量的 PBR 贴图通道压缩</title>
+  <link rel="stylesheet" href="reading.css" id="reading">
+  <link rel="stylesheet" href="styles.css" id="projection" media="not all">
+</head>
+<body>
+  <main id="stage" aria-live="polite">
+<section class="slide light" id="slide-1" data-id="01-opening" data-duration="17.566667">
+      <div class="paper-grid"></div>
+      <div class="course-label reveal" data-at="0.3">计算机图形学前沿 · 课程报告</div>
+      <div class="opening-copy">
+        <p class="eyebrow reveal" data-at="1.1">PBR TEXTURE CHANNEL COMPRESSION</p>
+        <h1 class="hero-question reveal" data-at="2.0">七个材质通道，<br>能否压进一张 <span>RGBA</span> 纹理？</h1>
+        <p class="formal-name reveal" data-at="9.2">面向最终渲染质量的 PBR 贴图通道压缩</p>
+        <p class="subtitle reveal" data-at="10.1">基于 PCA 初始化与可微渲染监督的实验分析</p>
+        <p class="author-line reveal" data-at="12.0" data-public-author>Aster</p>
+      </div>
+      <div class="channel-compressor" aria-label="七通道压入四通道示意">
+        <div class="source-channels">
+          <span style="--i:0;--c:#d65f44">BaseColor R</span><span style="--i:1;--c:#d97859">BaseColor G</span><span style="--i:2;--c:#dc9478">BaseColor B</span>
+          <span style="--i:3;--c:#607bb7">Normal X</span><span style="--i:4;--c:#788bc0">Normal Y</span><span style="--i:5;--c:#8a8f8d">Roughness</span><span style="--i:6;--c:#53595a">Metallic</span>
+        </div>
+        <div class="funnel"><small>LOW-RANK</small><strong>7D <b>→</b> 4D</strong></div>
+        <div class="rgba-blocks"><i class="r">R</i><i class="g">G</i><i class="b">B</i><i class="a">A</i></div>
+      </div>
+      <div class="rgba-ribbon"></div>
+    </section>
+
+<section class="slide light" id="slide-2" data-id="02-context" data-duration="24.7">
+      <div class="paper-grid"></div><div class="section-kicker">02 · PROBLEM POSITIONING</div>
+      <h2 class="slide-headline reveal" data-at="0.4">从材质误差，走向最终画面</h2>
+      <div class="context-flow">
+        <div class="context-node reveal" data-at="2"><b>原始 PBR 贴图</b><small>7 个连续材质通道</small></div>
+        <div class="flow-arrow reveal" data-at="4">→</div>
+        <div class="context-node pca reveal" data-at="5"><b>PCA</b><small>基线，也是初始化</small></div>
+        <div class="flow-arrow reveal" data-at="7">→</div>
+        <div class="context-node latent reveal" data-at="8"><b>RGBA latent</b><small>固定四通道预算</small></div>
+        <div class="flow-arrow reveal" data-at="10">→</div>
+        <div class="context-node reveal" data-at="11"><b>仿射解码</b><small>一次采样，恢复 7D</small></div>
+      </div>
+      <div class="render-loop reveal" data-at="14">
+        <span>参考渲染</span><b>图像误差</b><span>可微 PBR</span><em>梯度回到 latent 与 decoder</em>
+      </div>
+      <p class="big-statement reveal" data-at="21">texture-space optimal <strong>≠</strong> render-space optimal</p>
+      <p class="takeaway reveal" data-at="25">同样的压缩预算，能否把误差重新分配到更重要的画面区域？</p>
+      <div class="rgba-ribbon"></div>
+    </section>
+
+<section class="slide light" id="slide-3" data-id="03-method" data-duration="29.633333">
+      <div class="paper-grid"></div><div class="section-kicker">03 · METHOD</div>
+      <h2 class="slide-headline reveal" data-at="0.4">运行时保持轻量，训练时让画面给出梯度</h2>
+      <div class="method-pipeline">
+        <div class="method-node reveal" data-at="2"><span>m</span><b>7D 材质</b><small>kd · normal · r · m</small></div>
+        <div class="method-arrow reveal" data-at="4">PCA</div>
+        <div class="method-node rgba-node reveal" data-at="6"><span>z</span><b>4D latent</b><small>一张 RGBA 纹理</small></div>
+        <div class="method-arrow reveal" data-at="8">Az + b</div>
+        <div class="method-node reveal" data-at="10"><span>m̂</span><b>7D 解码</b><small>一次全局仿射</small></div>
+        <div class="method-arrow reveal" data-at="12">R(·)</div>
+        <div class="method-node render-node reveal" data-at="14"><span>Î</span><b>PBR 画面</b><small>多视角 · 多光照</small></div>
+      </div>
+      <div class="gradient-return reveal" data-at="16">∇L<sub>render</sub>　←　R　←　D<sub>φ</sub>　←　(z, φ)</div>
+      <div class="formula-stack">
+        <code class="reveal" data-at="19">z = Wᵀ(m − μ)　　m̂ = Az + b</code>
+        <code class="reveal" data-at="22">L<sub>render</sub> = Σ d(R(m̂,c), R(m,c))</code>
+        <code class="reveal" data-at="25">δI ≈ J<sub>R</sub>δm　→　δmᵀJ<sub>R</sub>ᵀJ<sub>R</sub>δm</code>
+      </div>
+      <div class="runtime-note reveal" data-at="28"><b>运行时只保留上方前向链</b><span>1 texture sample　·　affine decode</span></div>
+      <div class="rgba-ribbon"></div>
+    </section>
+
+<section class="slide light" id="slide-4" data-id="04-design" data-duration="20.066667">
+      <div class="paper-grid"></div><div class="section-kicker">04 · EXPERIMENT DESIGN</div>
+      <h2 class="slide-headline reveal" data-at="0.4">三条路径，共用一套四通道预算</h2>
+      <div class="branch-root reveal" data-at="2"><b>PCA initialization</b><small>同一 parent · 同一审计条件</small></div>
+      <div class="experiment-branches">
+        <article class="branch reveal" data-at="5"><span>BASELINE</span><h3>PCA-raw</h3><p>固定投影，不继续学习</p></article>
+        <article class="branch reveal" data-at="7"><span>ABLATION</span><h3>material-only</h3><p>只优化材质重建</p></article>
+        <article class="branch primary reveal" data-at="9"><span>MAIN</span><h3>material-render</h3><p>加入最终画面监督</p></article>
+      </div>
+      <div class="budget-lock reveal" data-at="13"><b>C4 single-affine</b><span>4 channels · 1 sample · global affine decoder</span></div>
+      <p class="takeaway reveal" data-at="17">material-only 只回答机制问题，主线比较始终是 PCA 与 material-render。</p>
+      <div class="rgba-ribbon"></div>
+    </section>
+
+<section class="slide light" id="slide-5" data-id="05-multi-asset" data-duration="27.866667">
+      <div class="paper-grid"></div><div class="section-kicker">05 · FIXED-BUDGET RESULTS</div>
+      <h2 class="slide-headline reveal" data-at="0.4">PCA 之后有空间，收益来源却不同</h2>
+      <figure class="figure-frame montage reveal" data-at="2"><img src="assets/figures/01_multi_asset_20k_endpoint_montage.webp" alt="三项资产 20k 端点总览"></figure>
+      <div class="asset-metrics">
+        <div class="metric reveal" data-at="6"><b>−8.50%</b><span>Corset vs PCA</span><small>vs material-only　+0.85%</small></div>
+        <div class="metric lantern reveal" data-at="10"><b>−60.70%</b><span>Lantern vs PCA</span><small>vs material-only　+8.24%</small></div>
+        <div class="metric reveal" data-at="14"><b>−5.20%</b><span>BoomBox vs PCA</span><small>vs material-only　−16.09%</small></div>
+      </div>
+      <p class="takeaway reveal" data-at="22">固定预算可行　·　渲染监督的增量收益依赖资产与训练阶段</p>
+      <div class="rgba-ribbon"></div>
+    </section>
+
+<section class="slide light" id="slide-6" data-id="06-lantern-long" data-duration="30.033333">
+      <div class="paper-grid"></div><div class="section-kicker">06 · LONG TRAINING</div>
+      <h2 class="slide-headline reveal" data-at="0.4">Lantern 的优势，到四万步才出现</h2>
+      <div class="training-timeline reveal" data-at="2"><span>20k</span><i></i><span class="active">40k</span><i></i><span class="active">160k</span></div>
+      <figure class="figure-frame lantern-progress reveal" data-at="4"><img src="assets/figures/05_lantern_40k_160k_direct_preview.webp" alt="Lantern 40k 与 160k 固定视图"></figure>
+      <div class="long-metrics">
+        <div class="metric reveal" data-at="10"><b>−2.36%</b><span>40k vs material-only</span></div>
+        <div class="metric reveal" data-at="20"><b>−4.79%</b><span>160k vs 40k mean HDR</span></div>
+        <div class="metric reveal" data-at="23"><b>37 / 42</b><span>审计条件改善</span></div>
+      </div>
+      <div class="tradeoff reveal" data-at="27"><b>保护项仍有回退</b><span>worst HDR +0.42%　·　opponent error +5.68%　·　chroma retention −1.15%</span></div>
+      <div class="rgba-ribbon"></div>
+    </section>
+
+<section class="slide dark" id="slide-7" data-id="07-scifi-boundary" data-duration="28.433333">
+      <div class="section-kicker">07 · CAPACITY BOUNDARY</div>
+      <h2 class="slide-headline reveal" data-at="0.4">复杂材质首先撞上的，可能是容量边界</h2>
+      <figure class="figure-frame helmet reveal" data-at="2"><img src="assets/figures/09_scifihelmet_capacity_cost_two_view.webp" alt="SciFiHelmet 容量与成本双视图"></figure>
+      <div class="capacity-scale reveal" data-at="7"><span>C4 affine</span><i></i><span>R0b</span><i></i><span>C4 DTF</span><i></i><span>C5 DTF</span></div>
+      <div class="exploration-tags reveal" data-at="12"><span>Exact BaseColor</span><span>monotone</span><span>direct scalar</span><span>partitioned decoder</span></div>
+      <p class="boundary-copy reveal" data-at="18">更强表示能恢复更多外观，也会增加纹理、采样或着色器成本。</p>
+      <p class="takeaway reveal" data-at="23">这些探索用于解释主线失败，不改变 C4 single-affine 的固定预算结论。</p>
+      <div class="rgba-ribbon"></div>
+    </section>
+
+<section class="slide dark" id="slide-8" data-id="08-ue-deployment" data-duration="44.7">
+      <div class="section-kicker">08 · UNREAL ENGINE CHECK</div>
+      <h2 class="slide-headline reveal" data-at="0.4">逻辑压缩，要经过物理格式检验</h2>
+      <div class="ue-media reveal" data-at="2">
+        <video id="ue-tour" muted loop playsinline preload="none" data-src="assets/ue/lantern_source_pca_mr20k_mr160k_move_v1.mp4"></video>
+        <video id="ue-main" muted loop playsinline preload="none" data-src="assets/ue/lantern_mr160_rgba8_to_bc7_controlled_v1.mp4"></video>
+        <video id="ue-detail" muted loop playsinline preload="none" data-src="assets/ue/lantern_mr160_rgba8_to_bc7_controlled_detail_v1.mp4"></video>
+        <div class="ue-label">四端点移动镜头</div>
+        <div class="wipe-line"></div>
+      </div>
+      <div class="video-links">
+        <a href="assets/ue/lantern_source_pca_mr20k_mr160k_move_v1.mp4">四端点移动镜头</a>
+        <a href="assets/ue/lantern_mr160_rgba8_to_bc7_controlled_v1.mp4">RGBA8 / BC7 对比</a>
+        <a href="assets/ue/lantern_mr160_rgba8_to_bc7_controlled_detail_v1.mp4">局部细节</a>
+      </div>
+      <div class="resident-stack">
+        <div class="resident source reveal" data-at="5"><span>Source Core-4</span><b>13.438 MiB</b><small>3 samples · 370 PS instr.</small></div>
+        <div class="resident rgba reveal" data-at="10"><span>C4 RGBA8</span><b>21.375 MiB</b><small>1 sample · 223 PS instr.</small></div>
+        <div class="resident bc reveal" data-at="17"><span>C4 BC7</span><b>5.375 MiB</b><small>−60.0% vs source</small></div>
+      </div>
+      <div class="deployment-verdict reveal" data-at="24"><b>画面保持较好</b><span>BasePass 差异接近测量噪声，本轮只确认物理驻留收益。</span></div>
+      <div class="interaction-note reveal" data-at="32">交互展示，非定量比较</div>
+      <div class="rgba-ribbon"></div>
+    </section>
+
+<section class="slide light" id="slide-9" data-id="09-conclusion" data-duration="27.033333">
+      <div class="paper-grid"></div><div class="section-kicker">09 · CONCLUSION</div>
+      <h2 class="slide-headline reveal" data-at="0.4">可行，但有清楚的条件</h2>
+      <div class="conclusion-list">
+        <div class="conclusion reveal" data-at="3"><b>01</b><p>PCA 之后仍有面向最终画面的优化空间。</p></div>
+        <div class="conclusion reveal" data-at="7"><b>02</b><p>渲染监督的收益依赖资产和训练阶段。</p></div>
+        <div class="conclusion reveal" data-at="11"><b>03</b><p>复杂材质会更早撞上表示容量上限。</p></div>
+      </div>
+      <div class="future-work reveal" data-at="15"><span>后续工作</span><p>多随机种子　·　更多资产　·　真实场景性能　·　完整部署测试</p></div>
+      <div class="scope-note reveal" data-at="19">当前证据范围　单随机种子 · 三项主测试资产 · 冻结单物体 UE 场景</div>
+      <p class="closing-line reveal" data-at="22">七个材质通道可以压进一张 RGBA 纹理，收益取决于容量与部署条件。</p>
+      <p class="disclosure reveal" data-at="24">旁白使用 AI 语音合成</p>
+      <div class="rgba-ribbon closing-ribbon"></div>
+    </section>
+  </main>
+
+  <nav class="deck-controls no-record" aria-label="演示控制">
+    <button id="prev" aria-label="上一页">←</button><button id="play" aria-label="播放或暂停">播放</button><button id="next" aria-label="下一页">→</button><span id="counter" aria-live="polite">1 / 9</span>
+  </nav>
+  <script src="deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+/* The same nine sections stay readable if the player never loads. */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #182125;
+  background: #f7f5f2;
+  font: 17px/1.75 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  overflow-wrap: anywhere;
+}
+main { width: min(90%, 960px); margin: auto; }
+.slide { border-bottom: 1px solid #b4bfbc; padding-block: clamp(28px, 5vw, 64px); }
+h1, h2 { margin: .5em 0 .9em; line-height: 1.4; text-wrap: balance; }
+h1 { font-size: clamp(28px, 5vw, 56px); }
+h2 { font-size: clamp(24px, 3.5vw, 42px); }
+h3, p { margin: .55em 0; }
+.course-label, .section-kicker, .eyebrow, .branch > span { font: 15px/1.5 monospace; color: #296565; }
+small { color: #4c5a63; font-size: .9em; }
+figure { margin: 20px 0; }
+img { display: block; width: 100%; }
+.context-node, .method-node, .metric, .resident, .branch, .conclusion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35em 1em;
+  align-items: baseline;
+  padding-block: 12px;
+  border-bottom: 1px solid #dae0de;
+}
+.method-node > span, .metric b, .resident b { color: #215e5e; font-size: 1.2em; }
+.formula-stack, .runtime-note { display: grid; gap: 8px; padding: 16px 0; }
+.formula-stack { font-size: .9em; }
+.takeaway, .closing-line { margin-top: 1.5em; font-weight: 600; }
+.slide :is(span, b, i, small, strong, em) { margin-inline-end: .42em; }
+.hero-question span { margin: 0; }
+@media (max-width: 480px) { h1 { font-size: 6.6vw; } }
+.rgba-blocks i { font: bold 1em monospace; }
+.source-channels, .training-timeline, .capacity-scale, .render-loop, .budget-lock, .video-links,
+.deployment-verdict, .tradeoff, .exploration-tags, .future-work { display: flex; gap: .3em .8em; flex-wrap: wrap; margin: 1em 0; }
+.source-channels span { padding-left: .6em; border-inline-start: 3px solid var(--c); }
+.video-links a { color: #235594; }
+.deck-controls, .ue-media, .flow-arrow { display: none; }

@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import { loadContent, type ContentEntry } from '../lib/content';
+import { contentRoutes } from '../lib/content/routes';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+import ReadingLayout from '../layouts/ReadingLayout.astro';
+
+export async function getStaticPaths() {
+  return Array.from(contentRoutes(await loadContent()), ([url, entry]) => ({
+    params: { path: url.slice(1, -1) },
+    props: { entry },
+  }));
+}
+
+interface Props { entry: ContentEntry }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+{entry.collection === 'projects'
+  ? <ProjectLayout entry={entry}><Content /></ProjectLayout>
+  : <ReadingLayout entry={entry}><Content /></ReadingLayout>}

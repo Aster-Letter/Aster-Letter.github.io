@@ -1,0 +1,17 @@
+---
+import type { ContentEntry } from '../../lib/content';
+import { siteUi as ui } from '../../data/ui';
+import { site } from '../../data/site';
+interface Props { entry: ContentEntry }
+const { data } = Astro.props.entry;
+const date = (d: Date) => d.toISOString().slice(0, 10);
+---
+<div class="content-meta-detail" lang={site.uiLanguage}>
+  <span>{ui.types[data.type]}</span>
+  {data.status !== 'finished' && <span>{ui.statuses[data.status]}</span>}
+  <time datetime={date(data.date)}>{date(data.date)}</time>
+  {date(data.updated) !== date(data.date) && <span>{ui.common.updated} <time datetime={date(data.updated)}>{date(data.updated)}</time></span>}
+  {data.type === 'writing' && data.series && <span>{ui.common.series} · {data.series}</span>}
+  {data.type === 'project' && <span>{data.role}</span>}
+  {data.type === 'project' && data.start && <span>{ui.common.project_period} · {date(data.start)} – {data.end ? date(data.end) : ui.common.present}</span>}
+</div>
